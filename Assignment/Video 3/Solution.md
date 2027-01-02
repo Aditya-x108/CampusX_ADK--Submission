@@ -98,6 +98,24 @@ The model name follows the lecture. If it is unavailable to your account, select
 
 The functions have different jobs. The list gives an undecided student the available choices. The lookup converts a known code into confirmed details. Its named fields allow the model to use the topic independently of the room. A failed lookup has no topic, so there is no valid search to make.
 
+### How function calling works in ADK
+
+When Python functions are registered as tools, ADK uses their names,
+type annotations and docstrings to describe their capabilities to the
+model.
+
+1. The model examines the user's request and selects an appropriate tool.
+2. It generates a function call with the required arguments.
+3. ADK executes the corresponding function.
+4. The tool returns its result, which ADK passes back to the model.
+5. The model uses that result to generate a response or request another
+   tool call.
+
+Returning a descriptive dictionary helps the model distinguish between
+successful execution and errors. For example, when a workshop code is
+invalid, the agent should ask for a correction instead of performing an
+unnecessary web search.
+
 **Sample report for test 3.** The model asks ADK to run `get_workshop(code="W02")`. The result supplies “Matplotlib bar chart”, so the next call can search for “Matplotlib bar chart official documentation”. `LangchainTool` lets ADK expose and invoke the LangChain Tavily tool alongside the Python functions. ADK returns the search results to the model, which can now explain why one page is useful.
 
 ## Evaluate the behaviour
@@ -113,6 +131,21 @@ Use a new conversation for each message in the assignment. The following are exp
 | 5 | No calls | Asks which workshop code the student has. |
 
 Search rankings, titles and wording may vary. Accept any relevant returned link with a clear explanation. If Tavily returns no useful result or reports a failure, the agent should still give the verified room and acknowledge the missing link. A failed search tests fallback behaviour. Repeat test 3 after restoring access to verify successful retrieval.
+
+### Handling variations in tool execution
+
+The exact sequence of tool calls may vary between model responses.
+For example, the model may additionally call `list_workshops()` before
+or alongside `get_workshop()`.
+
+An additional catalogue lookup is acceptable if the correct workshop
+is identified, the search query uses the retrieved topic and the final
+response is supported by the tool results.
+
+However, unnecessary repeated calls should be addressed by improving
+tool descriptions and agent instructions. Searching for an invalid
+workshop or inventing a resource URL should be treated as incorrect
+behaviour.
 
 ## Acceptable alternatives
 
