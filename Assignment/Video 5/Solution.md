@@ -76,6 +76,33 @@ root_agent = Agent(
 
 Nullable numbers preserve the difference between an absent budget and a stated zero. A list preserves several destinations. Literal values keep the vocabulary predictable. Numeric bounds reject invalid values if the model emits them. They cannot turn 25 into null or set a related flag. The instructions and test cases cover those decisions.
 
+### Understanding structured output in ADK
+
+Each component has a specific responsibility in converting an
+unstructured customer message into a usable record.
+
+| Component | Responsibility |
+|---|---|
+| `BaseModel` | Defines the expected structure and data types of the enquiry. |
+| `Field()` | Provides field descriptions, default values and validation constraints. |
+| `Literal` | Restricts a field to a predefined set of allowed values. |
+| `output_schema` | Specifies the structure that the agent's response must follow and enables schema validation. |
+| `output_key` | Stores the generated result under a specified key in session state. |
+
+### Why do we need both output_schema and output_key?
+
+`output_schema` controls the structure of the response, while
+`output_key` determines where the result is stored in session state.
+
+Using `output_schema` alone allows the agent to produce structured
+output without automatically saving it under `trip_enquiry`.
+
+Using `output_key` alone can store a response without enforcing the
+required structure.
+
+Using both allows the validated enquiry to be stored as a dictionary
+that downstream Python code can consume using predictable field names.
+
 ## 2. Route one record
 
 Save this file as `route.py` beside the agent folder. The input helper reads a copied JSON object. The routing function itself accepts a dictionary.
